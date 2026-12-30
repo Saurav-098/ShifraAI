@@ -12,15 +12,31 @@ import billingRouter from "./Routes/billing.route.js"
 dotenv.config()
 
 const app = express()
-app.use(cors({
-    origin:"http://localhost:5173",
-    credentials:true
-}))
+app.set("trust proxy", 1)
 
 app.use(express.json())
 app.use(cookieParser())
 
+app.use("/api/assistant", cors(), assistantRouter)
 
+const allowedOrigins = [
+    "http://localhost:5173",
+    process.env.CLIENT_URL,
+].filter(Boolean)
+
+app.use(cors({
+    origin: (origin, callback) => {
+        if (
+            !origin ||
+            allowedOrigins.includes(origin) ||
+            origin.endsWith(".onrender.com")
+        ) {
+            return callback(null, true)
+        }
+        return callback(new Error("Not allowed by CORS"))
+    },
+    credentials: true
+}))
 
 app.get("/", (req,res)=>{
     res.json("Hello From Server")
@@ -28,7 +44,6 @@ app.get("/", (req,res)=>{
 
 app.use("/api/auth", authRouter)
 app.use("/api/user", userRouter)
-app.use("/api/assistant", assistantRouter)
 app.use("/api/billing", billingRouter)
 
 

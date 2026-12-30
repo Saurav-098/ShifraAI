@@ -1,4 +1,3 @@
-import React from "react";
 import { HiOutlineMicrophone, HiOutlineSparkles } from "react-icons/hi";
 import { FcGoogle } from "react-icons/fc";
 import { HiOutlineBolt, HiOutlineCodeBracket } from "react-icons/hi2";
@@ -6,7 +5,7 @@ import logo from "../assets/logo.jpg"
 import { signInWithPopup } from "firebase/auth";
 import { auth, provider } from "../utils/firebase";
 import axios from "axios";
-import { ServerUrl } from "../App";
+import { ServerUrl } from "../utils/config";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 

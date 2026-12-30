@@ -1,8 +1,8 @@
 import axios from 'axios';
-import React, { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
-import { ServerUrl } from '../App';
+import { ServerUrl } from '../utils/config';
 
 function Billing({ user ,setUser}) {
   const navigate = useNavigate()
@@ -10,7 +10,7 @@ function Billing({ user ,setUser}) {
   const [history, setHistory] = useState([])
   const [historyLoading, setHistoryLoading] = useState(true)
 
-  const fetchHistory = async () => {
+  const fetchHistory = useCallback(async () => {
     try {
       const res = await axios.get(ServerUrl + "/api/billing/history", { withCredentials: true });
       if (res.data?.success) {
@@ -21,7 +21,7 @@ function Billing({ user ,setUser}) {
     } finally {
       setHistoryLoading(false);
     }
-  };
+  }, []);
 
   useEffect(()=>{
     if(user && !user.isSetupComplete){
@@ -33,8 +33,11 @@ function Billing({ user ,setUser}) {
       navigate("/builder");
       return;
     }
-    fetchHistory();
-  },[])
+    const load = async () => {
+      await fetchHistory();
+    };
+    load();
+  },[fetchHistory, navigate, user])
 
 
   const remainingMessages =

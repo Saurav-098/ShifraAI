@@ -7,6 +7,14 @@
 
     const userId = script?.dataset?.userId
 
+    const clientBase = script?.src ? new URL(script.src).origin : window.location.origin;
+
+    const serverBase =
+        script?.dataset?.serverUrl ||
+        (clientBase.includes("localhost") || clientBase.includes("127.0.0.1")
+            ? "http://localhost:8000"
+            : "https://shifraaibackend.onrender.com");
+
     const theme = "dark"
 
     let assistantConfig = null
@@ -18,7 +26,7 @@
 
     link.rel = "stylesheet"
 
-    link.href = "http://localhost:5173/assistant.css"
+    link.href = `${clientBase}/assistant.css`
 
     const cssReady = new Promise((resolve) => {
         link.onload = resolve;
@@ -92,7 +100,7 @@
             <button class="super-mic" type="button" aria-label="Speak">
 
                <img 
-               src="http://localhost:5173/mic.svg"
+               src="${clientBase}/mic.svg"
                alt="mic"
                class="super-mic-icon"/>
             </button>
@@ -122,7 +130,7 @@
 
     button.innerHTML = `
     <img 
-    src="http://localhost:5173/logo.jpg"
+    src="${clientBase}/logo.jpg"
     alt="logo"
     />`;
     document.body.appendChild(button)
@@ -149,7 +157,9 @@
             isListening = false;
             try {
                 recognition.abort();
-            } catch (_) {}
+            } catch (err) {
+                console.log(err);
+            }
         }
         resetIdleUI();
     };
@@ -182,7 +192,7 @@
 
     const loadAssistant = async () => {
         try {
-            const res = await fetch(`https://shifraaibackend.onrender.com/api/assistant/config/${userId}`)
+            const res = await fetch(`${serverBase}/api/assistant/config/${userId}`)
 
             const data = await res.json()
 
@@ -378,7 +388,7 @@
         try {
             status.innerText = "Thinking...";
 
-            const res = await fetch("https://shifraaibackend.onrender.com/api/assistant/ask", {
+            const res = await fetch(`${serverBase}/api/assistant/ask`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
